@@ -1,0 +1,2303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f294a">
+  <meta name="description" content="WaterCare Campus Hydration & Utility Portal for LPU Blocks 33 and 34 — live water cooler telemetry, floor finder, hygiene standards, and maintenance reporting.">
+  <title>WaterCare | Campus Hydration &amp; Utility Portal</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-mid: #163a66;
+      --ink: #122338;
+      --ink-soft: #3b4f68;
+      --muted: #647891;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafd;
+      --line: #e2e9f3;
+      --line-strong: #cdd8e8;
+      --blue: #1e56d9;
+      --blue-hover: #1746b5;
+      --blue-tint: #ebf2ff;
+      --aqua: #0ea5e9;
+      --aqua-tint: #e0f4fe;
+      --teal: #0d9488;
+      --emerald: #10b981;
+      --emerald-tint: #e6f8f1;
+      --amber: #d97706;
+      --amber-tint: #fef5e6;
+      --rose: #dc2626;
+      --rose-tint: #feecec;
+      --shadow-sm: 0 2px 8px rgba(15, 41, 74, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 41, 74, 0.07);
+      --shadow-lg: 0 24px 60px rgba(15, 41, 74, 0.18);
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 18px;
+      --r-xl: 22px;
+      --sidebar-w: 268px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(30, 86, 217, 0.35);
+      outline-offset: 2px;
+    }
+
+    /* Layout Shell */
+    .shell { min-height: 100vh; display: flex; }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      z-index: 40;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 74, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(140deg, var(--navy) 0%, var(--blue) 58%, var(--aqua) 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(30, 86, 217, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--navy);
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--aqua-tint);
+      color: var(--blue);
+      letter-spacing: 0.3px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .nav-group-label {
+      color: #8b9cb3;
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      font-weight: 800;
+      padding: 12px 12px 6px;
+      text-transform: uppercase;
+    }
+
+    .nav { display: grid; gap: 4px; }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 11px 12px;
+      text-align: left;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all 0.16s ease;
+    }
+
+    .nav button:hover {
+      background: var(--surface-alt);
+      color: var(--navy);
+    }
+
+    .nav button.active {
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .nav button svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav button.active svg { opacity: 1; }
+
+    .nav-pill {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 750;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: var(--rose-tint);
+      color: var(--rose);
+    }
+
+    .side-bottom { margin-top: auto; padding-top: 12px; }
+
+    .live-telemetry-box {
+      background: linear-gradient(145deg, var(--navy), var(--navy-mid));
+      color: #fff;
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .live-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .live-telemetry-box small {
+      display: block;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .campus-tag {
+      border-top: 1px solid var(--line);
+      padding: 12px 6px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .campus-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--blue-tint);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .campus-tag b { font-size: 12.5px; color: var(--navy); display: block; }
+    .campus-tag small { color: var(--muted); font-size: 11px; }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 24px 32px 64px;
+      max-width: 1560px;
+      width: 100%;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .head-left { display: flex; align-items: flex-start; gap: 12px; }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 11px;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .heading h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.7px;
+      color: var(--navy);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .heading p {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 13.5px;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .zone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 13px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 650;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 5px 14px rgba(30, 86, 217, 0.22);
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--blue-hover); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn.secondary {
+      background: var(--blue-tint);
+      color: var(--blue);
+      box-shadow: none;
+    }
+    .btn.secondary:hover { background: #dce8ff; }
+
+    .btn.aqua {
+      background: var(--aqua-tint);
+      color: #0369a1;
+      box-shadow: none;
+    }
+    .btn.aqua:hover { background: #bae6fd; }
+
+    .btn.ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn.ghost:hover { border-color: var(--line-strong); background: var(--surface-alt); }
+
+    .btn.small { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+    /* Pages & Grids */
+    .page { display: none; animation: fadeIn 0.22s ease; }
+    .page.show { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid { display: grid; gap: 16px; }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+    .row-main { grid-template-columns: 1.35fr 1fr; }
+    .row-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 18px 20px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 28px; font-weight: 850; letter-spacing: -0.9px; color: var(--navy); margin: 6px 0 2px; line-height: 1.1; }
+    .stat-foot { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stat-icon.blue { background: var(--blue-tint); color: var(--blue); }
+    .stat-icon.aqua { background: var(--aqua-tint); color: var(--aqua); }
+    .stat-icon.emerald { background: var(--emerald-tint); color: var(--emerald); }
+    .stat-icon.amber { background: var(--amber-tint); color: var(--amber); }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.35px;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .section-head p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    /* Block Selector Cards */
+    .block-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .block-card {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .block-card:hover {
+      border-color: var(--blue);
+      background: var(--surface);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .block-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--navy), var(--blue));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 850;
+      flex-shrink: 0;
+    }
+
+    .block-info { flex: 1; min-width: 0; }
+    .block-info b { font-size: 15px; color: var(--navy); display: block; }
+    .block-info small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    /* Nearest Cooler Finder Box */
+    .finder-box {
+      background: linear-gradient(135deg, #f0f6ff 0%, #e8faf7 100%);
+      border: 1px solid #d5e5fb;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .finder-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .finder-controls select {
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 9px 12px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .finder-result {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #d5e5fb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Pinned Favorite Card */
+    .pinned-banner {
+      border: 1px solid #cbe0ff;
+      background: var(--blue-tint);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Building Elevation Tower */
+    .tower-wrap {
+      background: linear-gradient(180deg, #f2f7ff 0%, #eefaf8 100%);
+      border: 1px solid #dce7f5;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .tower-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tower-floors {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .floor-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #dce6f3;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 11px;
+      padding: 10px 13px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .floor-row.has-cooler {
+      background: #fff;
+      border-color: #b4cdfa;
+      color: var(--navy);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(30, 86, 217, 0.06);
+    }
+
+    .floor-row:hover {
+      transform: translateX(3px);
+      border-color: var(--blue);
+    }
+
+    .floor-left { display: flex; align-items: center; gap: 9px; }
+    .floor-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #eef2f8;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .floor-row.has-cooler .floor-num {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Status Badges */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status.ok { background: var(--emerald-tint); color: #0f766e; }
+    .status.busy { background: var(--amber-tint); color: #b45309; }
+    .status.service { background: var(--rose-tint); color: #b91c1c; }
+    .status.info { background: var(--blue-tint); color: var(--blue); }
+
+    /* Cooler Directory Cards */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar input, .filter-bar select {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 13px;
+      background: var(--surface);
+      font-size: 13px;
+      min-height: 42px;
+    }
+
+    .filter-bar input { flex: 1; min-width: 210px; }
+
+    .cooler-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cooler-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.18s ease;
+    }
+
+    .cooler-card:hover {
+      border-color: #b7cef8;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .cooler-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cooler-id-row { display: flex; align-items: center; gap: 10px; }
+    .cooler-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--blue-tint), var(--aqua-tint));
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .pin-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      transition: 0.15s;
+    }
+    .pin-btn.pinned {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #d97706;
+    }
+
+    .telemetry-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    .t-metric small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .t-metric b { font-size: 13.5px; color: var(--navy); font-weight: 800; }
+
+    .floor-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+
+    .floor-chip {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .floor-chip.has { background: var(--blue-tint); color: var(--blue); }
+    .floor-chip.active { background: var(--blue); color: #fff; }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .card-actions .btn { flex: 1; }
+
+    /* Forms & Category Tiles */
+    .form { display: grid; gap: 13px; }
+    .form label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .form input, .form select, .form textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      background: var(--surface);
+      font-size: 13.5px;
+    }
+    .form textarea { min-height: 92px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .issue-tiles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .issue-tile {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
+      transition: 0.15s;
+    }
+    .issue-tile:hover { border-color: var(--blue); }
+    .issue-tile.selected {
+      background: var(--blue-tint);
+      border-color: var(--blue);
+      color: var(--blue);
+      font-weight: 750;
+    }
+
+    /* Feedback Stars & Chips */
+    .star-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .star-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .star-btn.on {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag-chip {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .tag-chip.on {
+      background: var(--aqua-tint);
+      border-color: var(--aqua);
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    /* List Items & Tables */
+    .info-list { display: grid; gap: 10px; }
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .info-item-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+    .info-item b { font-size: 13px; color: var(--navy); display: block; }
+    .info-item small { font-size: 12px; color: var(--muted); display: block; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    .table th {
+      text-align: left;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .table tr:last-child td { border-bottom: 0; }
+
+    /* Progress Bars */
+    .progress-track {
+      height: 9px;
+      background: #e9eff7;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--blue), var(--aqua));
+    }
+
+    /* Callout */
+    .callout {
+      border: 1px solid #cde0fc;
+      background: #f2f7ff;
+      color: #2c4a70;
+      border-radius: 13px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 74, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      width: min(540px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--r-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; color: var(--navy); }
+
+    .close-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 13px;
+      padding: 13px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 16px 36px rgba(15, 41, 74, 0.28);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      max-width: calc(100vw - 40px);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Bottom Quick-Action Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      z-index: 30;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mobile-bar button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .mobile-bar button.active {
+      color: var(--blue);
+      background: var(--blue-tint);
+    }
+    .mobile-bar svg { width: 19px; height: 19px; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1140px) {
+      :root { --sidebar-w: 236px; }
+      .main { padding: 20px 22px 64px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-main { grid-template-columns: 1fr; }
+      .cooler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); width: 276px; }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 16px 14px 86px; }
+      .menu-btn { display: grid; }
+      .mobile-bar { display: grid; }
+      .zone-pill { display: none; }
+      .heading h1 { font-size: 20px; }
+      .heading p { font-size: 12.5px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .stats-grid { gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-val { font-size: 23px; }
+      .row-even, .row-3, .cooler-grid, .block-cards, .form-row, .issue-tiles {
+        grid-template-columns: 1fr;
+      }
+      .finder-controls { grid-template-columns: 1fr 1fr; }
+      .finder-controls .btn { grid-column: 1 / -1; }
+      .toast { bottom: 76px; right: 14px; left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMenu()"></div>
+
+  <div class="shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">WaterCare <span class="brand-badge">LPU</span></div>
+          <small>Campus Hydration Portal</small>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Student &amp; Faculty</div>
+      <nav class="nav">
+        <button class="active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button data-page="explore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Explore Coolers
+        </button>
+        <button data-page="report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Report an Issue
+        </button>
+        <button data-page="feedback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Refill Feedback
+        </button>
+      </nav>
+
+      <div class="nav-group-label">Facilities &amp; Operations</div>
+      <nav class="nav">
+        <button data-page="service">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Service Operations
+        </button>
+        <button data-page="tickets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Maintenance Queue
+          <span class="nav-pill" id="navOpenBadge">2</span>
+        </button>
+        <button data-page="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          Hygiene &amp; Standards
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="live-telemetry-box">
+          <div class="live-dot-row"><span class="pulse-dot"></span> TELEMETRY ONLINE</div>
+          <small>RO + UV sensors active across Blocks 33 &amp; 34. Last sync: <span id="syncClock">Just now</span>.</small>
+        </div>
+        <div class="campus-tag">
+          <div class="campus-crest">33·34</div>
+          <div>
+            <b>Academic Zone IV</b>
+            <small>Lovely Professional University</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="header">
+        <div class="head-left">
+          <button class="menu-btn" onclick="openMenu()" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="heading">
+            <h1 id="pageTitle">Campus Hydration Dashboard</h1>
+            <p id="pageSubtitle">Real-time drinking water availability, purity telemetry, and floor routing for Blocks 33 &amp; 34.</p>
+          </div>
+        </div>
+        <div class="head-right">
+          <span class="zone-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1e56d9" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Blocks 33 &amp; 34 Active
+          </span>
+          <button class="btn secondary small" onclick="go('explore')">Find Cooler</button>
+          <button class="btn small" onclick="openReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Report Issue
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE 1: HOME DASHBOARD -->
+      <section class="page show" id="home">
+        <div class="grid stats-grid">
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Operational Units</div>
+              <div class="stat-val" id="statOperational">7 / 7</div>
+              <div class="stat-foot">Blocks 33 &amp; 34 refill points</div>
+            </div>
+            <div class="stat-icon blue">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Avg. Water Purity</div>
+              <div class="stat-val" id="statAvgTds">79 ppm</div>
+              <div class="stat-foot">WHO &amp; BIS RO-UV compliant</div>
+            </div>
+            <div class="stat-icon aqua">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Plastic Saved Today</div>
+              <div class="stat-val" id="statBottlesSaved">1,420</div>
+              <div class="stat-foot">500ml single-use bottles avoided</div>
+            </div>
+            <div class="stat-icon emerald">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Open Maintenance</div>
+              <div class="stat-val" id="statOpenTickets">2</div>
+              <div class="stat-foot">Active facilities work orders</div>
+            </div>
+            <div class="stat-icon amber">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="pinnedCoolerSlot"></div>
+
+        <div class="grid row-main">
+          <!-- Left Column: Block Cards + Smart Floor Finder -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Select Academic Block</h2>
+                <p>Refill stations are installed on even floors starting at Floor 2.</p>
+              </div>
+            </div>
+
+            <div class="block-cards">
+              <button class="block-card" onclick="selectBlock('34')">
+                <div class="block-badge">34</div>
+                <div class="block-info">
+                  <b>Block 34</b>
+                  <small>8 Floors · 4 Smart Coolers</small>
+                  <small style="color:var(--blue);font-weight:700">Floors 2, 4, 6 &amp; 8 →</small>
+                </div>
+              </button>
+              <button class="block-card" onclick="selectBlock('33')">
+                <div class="block-badge">33</div>
+                <div class="block-info">
+                  <b>Block 33</b>
+                  <small>6 Floors · 3 Smart Coolers</small>
+                  <small style="color:var(--blue);font-weight:700">Floors 2, 4 &amp; 6 →</small>
+                </div>
+              </button>
+            </div>
+
+            <!-- Interactive Nearest Cooler Router -->
+            <div class="finder-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:14px;color:var(--navy)">Nearest Cooler Floor Router</strong>
+                <span style="font-size:11px;font-weight:700;color:var(--teal)">Instant Stairway Guide</span>
+              </div>
+              <p style="margin:3px 0 0;font-size:12px;color:var(--ink-soft)">On an odd floor or in between lectures? Pick your current floor to find the closest active station.</p>
+              <div class="finder-controls">
+                <select id="finderBlock" onchange="updateFinderFloors(); runFloorFinder()">
+                  <option value="34">Block 34 (8 Floors)</option>
+                  <option value="33">Block 33 (6 Floors)</option>
+                </select>
+                <select id="finderFloor" onchange="runFloorFinder()"></select>
+                <button class="btn small" type="button" onclick="runFloorFinder()">Route Me</button>
+              </div>
+              <div class="finder-result" id="finderResult"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn secondary" style="flex:1" onclick="go('explore')">Browse All 7 Stations</button>
+              <button class="btn ghost" style="flex:1" onclick="openReport()">Log Maintenance Issue</button>
+              <button class="btn ghost" style="flex:1" onclick="go('feedback')">Rate Refill Experience</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Building Elevation Visualizer -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Building Elevation Map</h2>
+                <p>Tap any floor to inspect telemetry or routing</p>
+              </div>
+              <select id="homeBlockSelect" onchange="drawHomeFloors()" style="border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;font-weight:700;background:#fff">
+                <option value="34">Block 34</option>
+                <option value="33">Block 33</option>
+              </select>
+            </div>
+
+            <div class="tower-wrap">
+              <div class="tower-header">
+                <div>
+                  <strong id="homeBuildingTitle" style="font-size:14.5px;color:var(--navy)">Block 34</strong>
+                  <div id="homeBuildingSub" style="font-size:11.5px;color:var(--muted)">8 Floors · Coolers on Floors 2, 4, 6, 8</div>
+                </div>
+                <span class="status ok">RO + UV Active</span>
+              </div>
+              <div class="tower-floors" id="homeFloors"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: EXPLORE COOLERS -->
+      <section class="page" id="explore">
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-head">
+            <div>
+              <h2>Smart Water Cooler Directory</h2>
+              <p>Live TDS purity, chilled water temperature, filter health, and ergonomic bottle clearance across Blocks 33 &amp; 34.</p>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input id="coolerSearch" type="search" placeholder="Search by Unit ID (e.g., WC-34-04), block, or floor..." oninput="renderExplore()">
+            <select id="blockFilter" onchange="renderExplore()">
+              <option value="">All Blocks (33 &amp; 34)</option>
+              <option value="34">Block 34 (4 Units)</option>
+              <option value="33">Block 33 (3 Units)</option>
+            </select>
+            <select id="floorFilter" onchange="renderExplore()">
+              <option value="">All Cooler Floors</option>
+              <option value="2">Floor 2</option>
+              <option value="4">Floor 4</option>
+              <option value="6">Floor 6</option>
+              <option value="8">Floor 8</option>
+            </select>
+            <select id="statusFilter" onchange="renderExplore()">
+              <option value="">All Statuses</option>
+              <option value="Operational">Operational</option>
+              <option value="High Demand">High Demand</option>
+              <option value="Scheduled Sanitization">Scheduled Sanitization</option>
+            </select>
+          </div>
+        </div>
+        <div class="cooler-grid" id="exploreGrid"></div>
+      </section>
+
+      <!-- PAGE 3: REPORT AN ISSUE -->
+      <section class="page" id="report">
+        <div class="grid row-main">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Report a Cooler Maintenance Issue</h2>
+                <p>Submissions immediately generate a work-order ticket for Academic Zone IV Facilities.</p>
+              </div>
+            </div>
+            <form class="form" id="reportForm">
+              <div class="form-row">
+                <label>Academic Block
+                  <select id="rBlock" required onchange="updateReportFloors()">
+                    <option value="">Select Block</option>
+                    <option value="34">Block 34</option>
+                    <option value="33">Block 33</option>
+                  </select>
+                </label>
+                <label>Cooler Floor
+                  <select id="rFloor" required>
+                    <option value="">Select Block First</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:7px">Select Issue Category</div>
+                <div class="issue-tiles" id="issueTiles">
+                  <button type="button" class="issue-tile selected" data-issue="Low water flow / pressure">💧 Low water flow</button>
+                  <button type="button" class="issue-tile" data-issue="Chiller not cooling water">❄️ Water not chilled</button>
+                  <button type="button" class="issue-tile" data-issue="Push-tap or sensor fault">🔧 Tap / sensor fault</button>
+                  <button type="button" class="issue-tile" data-issue="Drip tray overflow / leakage">🌊 Leakage / spillage</button>
+                  <button type="button" class="issue-tile" data-issue="Taste, odor or TDS concern">🧪 Water quality / TDS</button>
+                  <button type="button" class="issue-tile" data-issue="Bottle clearance / nozzle height">🧴 Bottle fit / access</button>
+                </div>
+                <input type="hidden" id="rIssue" value="Low water flow / pressure">
+              </div>
+
+              <div class="form-row">
+                <label>Urgency Level
+                  <select id="rPriority">
+                    <option value="Normal">Normal (Routine inspection)</option>
+                    <option value="High">High (Impacting peak break usage)</option>
+                    <option value="Urgent">Urgent (Leakage / safety / quality)</option>
+                  </select>
+                </label>
+                <label>LPU Registration / Staff ID
+                  <input id="rReg" placeholder="e.g., 12304567" required>
+                </label>
+              </div>
+
+              <label>Observation Notes
+                <textarea id="rDetails" placeholder="Describe the tap position (left/right), flow behavior, or bottle fit issue..."></textarea>
+              </label>
+
+              <button class="btn" type="submit">Dispatch Maintenance Ticket</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Service Response SLA</h2>
+                <p>How student reports route to campus technicians</p>
+              </div>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <div class="info-item-icon">⚡</div>
+                <div>
+                  <b>Urgent Leakage &amp; Quality Alerts</b>
+                  <small>15-minute rapid response by Zone IV plumbing &amp; RO technician.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">❄️</div>
+                <div>
+                  <b>Compressor &amp; Chiller Diagnostics</b>
+                  <small>Inspected within 2 hours; adjacent floor cooler recommended automatically.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">🧴</div>
+                <div>
+                  <b>Ergonomic Nozzle &amp; Tray Care</b>
+                  <small>High-clearance 28cm spouts checked daily for 1L sports bottle compatibility.</small>
+                </div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:16px">
+              <strong>Water Safety Notice:</strong> If a unit displays an amber or red maintenance flag or has unusual water clarity, please use the nearest operational floor listed in the Floor Router while technicians service the station.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: REFILL FEEDBACK -->
+      <section class="page" id="feedback">
+        <div class="grid row-main">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Share Your Refill Experience</h2>
+                <p>Your ratings help optimize chiller temperature, flow speed, and spout hygiene.</p>
+              </div>
+            </div>
+            <form class="form" id="feedbackForm">
+              <div class="form-row">
+                <label>Block
+                  <select id="fBlock" required onchange="updateFeedbackFloors()">
+                    <option value="">Select Block</option>
+                    <option value="34">Block 34</option>
+                    <option value="33">Block 33</option>
+                  </select>
+                </label>
+                <label>Floor
+                  <select id="fFloor" required>
+                    <option value="">Select Block First</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:7px">Overall Station Rating</div>
+                <div class="star-row" id="starRow">
+                  <button type="button" class="star-btn" data-val="1">★ 1</button>
+                  <button type="button" class="star-btn" data-val="2">★ 2</button>
+                  <button type="button" class="star-btn" data-val="3">★ 3</button>
+                  <button type="button" class="star-btn" data-val="4">★ 4</button>
+                  <button type="button" class="star-btn" data-val="5">★ 5</button>
+                </div>
+                <input type="hidden" id="fRating" value="0">
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:7px">What stood out?</div>
+                <div class="tag-chips" id="feedbackTags">
+                  <button type="button" class="tag-chip" data-tag="Chilled Temp">❄️ Chilled Temp</button>
+                  <button type="button" class="tag-chip" data-tag="Fast Flow">⚡ Fast Flow</button>
+                  <button type="button" class="tag-chip" data-tag="1L Bottle Fit">🧴 1L Bottle Fit</button>
+                  <button type="button" class="tag-chip" data-tag="Clean Drain Tray">✨ Clean Drain Tray</button>
+                  <button type="button" class="tag-chip" data-tag="Zero Spillage">💧 Zero Spillage</button>
+                </div>
+              </div>
+
+              <label>Additional Comments
+                <textarea id="fComment" placeholder="Tell us how the station performed during lecture break hours..."></textarea>
+              </label>
+
+              <button class="btn" type="submit">Publish Station Rating</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Recent Campus Ratings</h2>
+                <p id="feedbackSummaryText">Average satisfaction: 4.7 / 5.0 across Blocks 33 &amp; 34</p>
+              </div>
+            </div>
+            <div class="info-list" id="feedbackFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: SERVICE OPERATIONS -->
+      <section class="page" id="service">
+        <div class="grid stats-grid">
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Fleet Uptime</div>
+              <div class="stat-val">99.2%</div>
+              <div class="stat-foot">Rolling 30-day availability</div>
+            </div>
+            <div class="stat-icon emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Block 34 Capacity</div>
+              <div class="stat-val">4 Units</div>
+              <div class="stat-foot">Floors 2, 4, 6 &amp; 8 (57.1%)</div>
+            </div>
+            <div class="stat-icon blue"><strong style="font-size:15px">34</strong></div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Block 33 Capacity</div>
+              <div class="stat-val">3 Units</div>
+              <div class="stat-foot">Floors 2, 4 &amp; 6 (42.9%)</div>
+            </div>
+            <div class="stat-icon aqua"><strong style="font-size:15px">33</strong></div>
+          </div>
+          <div class="card stat-card">
+            <div>
+              <div class="stat-label">Daily Dispensed</div>
+              <div class="stat-val">710 L</div>
+              <div class="stat-foot">Peak flow: 11:00 AM – 2:00 PM</div>
+            </div>
+            <div class="stat-icon amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid row-even" style="margin-bottom:16px">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Block Infrastructure Distribution</h2>
+                <p>Station allocation and daily refill load balance</p>
+              </div>
+            </div>
+            <div style="display:grid;gap:16px;margin-top:8px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+                  <strong>Block 34 (8 Floors · Even-Floor Grid)</strong>
+                  <span style="color:var(--blue);font-weight:750">4 / 7 Stations (57.1%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:57.14%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+                  <strong>Block 33 (6 Floors · Even-Floor Grid)</strong>
+                  <span style="color:var(--teal);font-weight:750">3 / 7 Stations (42.9%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:42.86%;background:linear-gradient(90deg,#0ea5e9,#10b981)"></div></div>
+              </div>
+            </div>
+            <!-- Custom SVG Hourly Refill Demand Chart -->
+            <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
+              <div style="font-size:12px;font-weight:750;color:var(--navy);margin-bottom:10px">Hourly Refill Demand Curve (Liters / Hour)</div>
+              <svg viewBox="0 0 420 110" width="100%" height="110" aria-label="Hourly Refill Demand Chart">
+                <defs>
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e56d9"/>
+                    <stop offset="100%" stop-color="#0ea5e9"/>
+                  </linearGradient>
+                </defs>
+                <g fill="url(#barGrad)">
+                  <rect x="14" y="62" width="28" height="30" rx="5"/>
+                  <rect x="64" y="38" width="28" height="54" rx="5"/>
+                  <rect x="114" y="18" width="28" height="74" rx="5"/>
+                  <rect x="164" y="10" width="28" height="82" rx="5"/>
+                  <rect x="214" y="24" width="28" height="68" rx="5"/>
+                  <rect x="264" y="34" width="28" height="58" rx="5"/>
+                  <rect x="314" y="50" width="28" height="42" rx="5"/>
+                  <rect x="364" y="72" width="28" height="20" rx="5"/>
+                </g>
+                <g fill="#647891" font-size="10" font-weight="600" text-anchor="middle">
+                  <text x="28" y="106">9AM</text>
+                  <text x="78" y="106">10AM</text>
+                  <text x="128" y="106">11AM</text>
+                  <text x="178" y="106">12PM</text>
+                  <text x="228" y="106">1PM</text>
+                  <text x="278" y="106">2PM</text>
+                  <text x="328" y="106">4PM</text>
+                  <text x="378" y="106">6PM</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Station Telemetry &amp; Control</h2>
+                <p>Update live unit availability for student visibility</p>
+              </div>
+            </div>
+            <div class="info-list" id="serviceStationControls"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: MAINTENANCE TICKET QUEUE -->
+      <section class="page" id="tickets">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Active Maintenance &amp; Work-Order Queue</h2>
+              <p>Track student-reported issues and scheduled preventive servicing across Blocks 33 &amp; 34.</p>
+            </div>
+            <button class="btn small" onclick="openReport()">+ Log New Work Order</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Station</th>
+                  <th>Issue Description</th>
+                  <th>Priority</th>
+                  <th>Reported</th>
+                  <th>Status</th>
+                  <th>Workflow Action</th>
+                </tr>
+              </thead>
+              <tbody id="ticketRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 7: HYGIENE & STANDARDS -->
+      <section class="page" id="about">
+        <div class="grid row-even">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>WaterCare Campus Hydration Program</h2>
+                <p>Human-centered campus utility engineering for Blocks 33 and 34</p>
+              </div>
+            </div>
+            <p style="color:var(--ink-soft);margin-top:0">
+              WaterCare connects students, faculty, and campus facilities across Lovely Professional University's Academic Zone IV. By mapping every high-capacity RO + UV refill station on an alternating even-floor grid, WaterCare eliminates unnecessary stair climbs, prevents single-use plastic waste, and ensures rapid maintenance response.
+            </p>
+            <div class="info-list" style="margin-top:14px">
+              <div class="info-item">
+                <div class="info-item-icon">🔬</div>
+                <div>
+                  <b>7-Stage RO + UV-C Purification</b>
+                  <small>Continuous TDS calibration maintained strictly between 65 and 95 ppm.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">🧼</div>
+                <div>
+                  <b>Twice-Daily Nozzle &amp; Tray Sanitization</b>
+                  <small>Food-grade sanitization logged at 07:30 AM and 02:30 PM every academic day.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">♿</div>
+                <div>
+                  <b>Ergonomic Dual-Height Spout Design</b>
+                  <small>28 cm bottle-fill clearance with anti-splash louvers and accessible push-levers.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>Infrastructure Architecture &amp; Support</h2>
+                <p>Verified layout and Zone IV Facilities Helpdesk</p>
+              </div>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <div class="info-item-icon">🏢</div>
+                <div>
+                  <b>Block 34 (8 Academic Floors)</b>
+                  <small>Stations located on Floors 2, 4, 6, and 8 — max 1 floor stair distance from any classroom.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">🏛️</div>
+                <div>
+                  <b>Block 33 (6 Academic Floors)</b>
+                  <small>Stations located on Floors 2, 4, and 6 — central corridor lobby next to East Stairwell.</small>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-icon">📞</div>
+                <div>
+                  <b>Zone IV Facilities Operations Desk</b>
+                  <small>Block 33 Ground Floor Room 104 · Ext. 4334 · watercare-ops@lpu.co.in</small>
+                </div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:16px">
+              <strong>Sustainability Impact:</strong> Every 1,000 refills recorded at Blocks 33 and 34 prevents approximately 18.5 kg of PET plastic waste on campus.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bar" aria-label="Quick Mobile Navigation">
+    <button class="active" data-mpage="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      Home
+    </button>
+    <button data-mpage="explore" onclick="go('explore')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Coolers
+    </button>
+    <button data-mpage="report" onclick="go('report')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      Report
+    </button>
+    <button data-mpage="tickets" onclick="go('tickets')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Queue
+    </button>
+  </nav>
+
+  <!-- Station Telemetry Inspection Modal -->
+  <div class="modal-bg" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="detailTitle">Station Details</h2>
+        <button class="close-btn" onclick="closeModal('detailModal')" aria-label="Close modal">✕</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'watercare_lpu_v1';
+
+    const BUILDING_CONFIG = {
+      '34': { name: 'Block 34', floors: 8, coolerFloors: [2, 4, 6, 8], wing: 'East Corridor Lobby' },
+      '33': { name: 'Block 33', floors: 6, coolerFloors: [2, 4, 6], wing: 'Central Atrium Lobby' }
+    };
+
+    const DEFAULT_COOLERS = [
+      { id: 'WC-34-02', block: '34', floor: 2, status: 'Operational', tds: 74, temp: 10, filterHealth: 94, clearance: '28 cm (1L Fit)', flow: '2.4 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-34-04', block: '34', floor: 4, status: 'High Demand', tds: 78, temp: 12, filterHealth: 88, clearance: '28 cm (1L Fit)', flow: '2.2 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-34-06', block: '34', floor: 6, status: 'Operational', tds: 71, temp: 9, filterHealth: 96, clearance: '28 cm (1L Fit)', flow: '2.5 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-34-08', block: '34', floor: 8, status: 'Operational', tds: 82, temp: 10, filterHealth: 91, clearance: '28 cm (1L Fit)', flow: '2.4 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-33-02', block: '33', floor: 2, status: 'Operational', tds: 76, temp: 10, filterHealth: 92, clearance: '28 cm (1L Fit)', flow: '2.3 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-33-04', block: '33', floor: 4, status: 'Operational', tds: 84, temp: 11, filterHealth: 85, clearance: '28 cm (1L Fit)', flow: '2.3 L/min', sanitized: 'Today, 02:30 PM' },
+      { id: 'WC-33-06', block: '33', floor: 6, status: 'Scheduled Sanitization', tds: 88, temp: 13, filterHealth: 79, clearance: '28 cm (1L Fit)', flow: '2.0 L/min', sanitized: 'In Progress' }
+    ];
+
+    const DEFAULT_TICKETS = [
+      { id: 'WC-2026-841', block: '33', floor: 6, issue: 'Scheduled UV lamp & spout sanitization', priority: 'Normal', time: '35 mins ago', status: 'In Progress', reg: 'FAC-OPS' },
+      { id: 'WC-2026-839', block: '34', floor: 4, issue: 'High peak-hour chiller recovery check', priority: 'High', time: '2 hours ago', status: 'Technician Assigned', reg: '12308941' },
+      { id: 'WC-2026-834', block: '34', floor: 2, issue: 'Drip tray strainer cleared & sanitized', priority: 'Normal', time: 'Yesterday', status: 'Resolved', reg: '12214092' }
+    ];
+
+    const DEFAULT_FEEDBACK = [
+      { block: '34', floor: 6, rating: 5, tags: ['Chilled Temp', '1L Bottle Fit'], comment: 'Super chilled water right outside the CS labs, my 1L bottle fits cleanly with zero splash.', time: '18 mins ago' },
+      { block: '33', floor: 2, rating: 5, tags: ['Fast Flow', 'Clean Drain Tray'], comment: 'Fast refill even during the 12 PM lecture break. Very clean stainless steel basin.', time: '1 hour ago' },
+      { block: '34', floor: 4, rating: 4, tags: ['1L Bottle Fit', 'Zero Spillage'], comment: 'Great water taste and clarity. Slightly busy between classes.', time: '3 hours ago' }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.coolers) && saved.coolers.length === 7) {
+          return saved;
+        }
+      } catch (e) {}
+      return {
+        coolers: structuredClone(DEFAULT_COOLERS),
+        tickets: structuredClone(DEFAULT_TICKETS),
+        feedback: structuredClone(DEFAULT_FEEDBACK),
+        pinnedId: 'WC-34-02',
+        nextTicketNum: 842
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    const PAGE_META = {
+      home: ['Campus Hydration Dashboard', 'Real-time drinking water availability, purity telemetry, and floor routing for Blocks 33 & 34.'],
+      explore: ['Explore Smart Coolers', 'Inspect live TDS purity, chiller temperature, filter life, and ergonomic fit across all 7 stations.'],
+      report: ['Report a Cooler Issue', 'Log flow, cooling, hygiene, or bottle-fit concerns directly to Zone IV Facilities.'],
+      feedback: ['Refill Experience & Ratings', 'Rate station performance and help maintain high campus hydration standards.'],
+      service: ['Service Operations Console', 'Fleet capacity analytics, hourly demand telemetry, and live station status controls.'],
+      tickets: ['Maintenance Work-Order Queue', 'Live facility tickets and technician resolution workflow for Blocks 33 & 34.'],
+      about: ['Hygiene & Filtration Standards', '7-stage RO + UV purification protocols, ergonomic specs, and Zone IV support contacts.']
+    };
+
+    function statusBadge(status) {
+      const cls = status === 'Operational' ? 'ok' : status === 'High Demand' ? 'busy' : 'service';
+      return `<span class="status ${cls}">${status}</span>`;
+    }
+
+    function go(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('show');
+
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageId);
+      });
+      document.querySelectorAll('.mobile-bar button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mpage === pageId);
+      });
+
+      document.getElementById('pageTitle').textContent = PAGE_META[pageId][0];
+      document.getElementById('pageSubtitle').textContent = PAGE_META[pageId][1];
+      closeMenu();
+
+      if (pageId === 'explore') renderExplore();
+      if (pageId === 'service') renderServiceControls();
+      if (pageId === 'tickets') renderTickets();
+      if (pageId === 'feedback') renderFeedbackFeed();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMenu() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    }
+
+    function closeMenu() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.addEventListener('click', () => go(btn.dataset.page));
+    });
+
+    function updateDashboardMetrics() {
+      const operationalCount = state.coolers.filter(c => c.status === 'Operational' || c.status === 'High Demand').length;
+      const avgTds = Math.round(state.coolers.reduce((sum, c) => sum + c.tds, 0) / state.coolers.length);
+      const openTickets = state.tickets.filter(t => t.status !== 'Resolved').length;
+
+      document.getElementById('statOperational').textContent = `${operationalCount} / 7`;
+      document.getElementById('statAvgTds').textContent = `${avgTds} ppm`;
+      document.getElementById('statOpenTickets').textContent = openTickets;
+      document.getElementById('navOpenBadge').textContent = openTickets;
+      document.getElementById('navOpenBadge').style.display = openTickets > 0 ? 'inline-block' : 'none';
+      renderPinnedBanner();
+    }
+
+    function renderPinnedBanner() {
+      const slot = document.getElementById('pinnedCoolerSlot');
+      const cooler = state.coolers.find(c => c.id === state.pinnedId);
+      if (!cooler) {
+        slot.innerHTML = '';
+        return;
+      }
+      slot.innerHTML = `
+        <div class="pinned-banner">
+          <div style="display:flex;align-items:center;gap:11px">
+            <span style="font-size:18px" aria-hidden="true">★</span>
+            <div>
+              <strong style="font-size:13.5px;color:var(--navy)">Pinned Station: Block ${cooler.block} · Floor ${cooler.floor} (${cooler.id})</strong>
+              <div style="font-size:12px;color:var(--ink-soft)">TDS ${cooler.tds} ppm · Chilled ${cooler.temp}°C · ${cooler.clearance}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${statusBadge(cooler.status)}
+            <button class="btn ghost small" onclick="openCoolerModal('${cooler.id}')">Inspect</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBlock(block) {
+      document.getElementById('homeBlockSelect').value = block;
+      drawHomeFloors();
+      go('explore');
+      document.getElementById('blockFilter').value = block;
+      renderExplore();
+    }
+
+    function drawHomeFloors() {
+      const block = document.getElementById('homeBlockSelect').value;
+      const cfg = BUILDING_CONFIG[block];
+      document.getElementById('homeBuildingTitle').textContent = `${cfg.name} · ${cfg.wing}`;
+      document.getElementById('homeBuildingSub').textContent = `${cfg.floors} Floors · Stations on Floors ${cfg.coolerFloors.join(', ')}`;
+
+      let html = '';
+      for (let f = cfg.floors; f >= 1; f--) {
+        const cooler = state.coolers.find(c => c.block === block && c.floor === f);
+        if (cooler) {
+          html += `
+            <button class="floor-row has-cooler" onclick="openCoolerModal('${cooler.id}')">
+              <span class="floor-left">
+                <span class="floor-num">F${f}</span>
+                <span>Floor ${f} · ${cooler.id} (${cooler.temp}°C · ${cooler.tds} ppm)</span>
+              </span>
+              ${statusBadge(cooler.status)}
+            </button>
+          `;
+        } else {
+          html += `
+            <button class="floor-row" onclick="routeFromFloor('${block}', ${f})">
+              <span class="floor-left">
+                <span class="floor-num">F${f}</span>
+                <span>Floor ${f} · Classroom Corridor</span>
+              </span>
+              <span style="font-size:11px;color:var(--blue);font-weight:650">Nearest Cooler →</span>
+            </button>
+          `;
+        }
+      }
+      document.getElementById('homeFloors').innerHTML = html;
+    }
+
+    function updateFinderFloors() {
+      const block = document.getElementById('finderBlock').value;
+      const maxFloors = BUILDING_CONFIG[block].floors;
+      const select = document.getElementById('finderFloor');
+      const currentVal = Number(select.value) || 5;
+      let opts = '';
+      for (let f = 1; f <= maxFloors; f++) {
+        opts += `<option value="${f}" ${f === Math.min(currentVal, maxFloors) ? 'selected' : ''}>Currently on Floor ${f}</option>`;
+      }
+      select.innerHTML = opts;
+    }
+
+    function routeFromFloor(block, floor) {
+      document.getElementById('finderBlock').value = block;
+      updateFinderFloors();
+      document.getElementById('finderFloor').value = floor;
+      runFloorFinder();
+      document.getElementById('finderResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function runFloorFinder() {
+      const block = document.getElementById('finderBlock').value;
+      const floor = Number(document.getElementById('finderFloor').value);
+      const blockCoolers = state.coolers.filter(c => c.block === block);
+
+      const exact = blockCoolers.find(c => c.floor === floor);
+      if (exact) {
+        document.getElementById('finderResult').innerHTML = `
+          <div>
+            <strong style="font-size:13px;color:var(--navy)">Station right on your floor: ${exact.id} (Floor ${floor})</strong>
+            <div style="font-size:12px;color:var(--ink-soft)">${BUILDING_CONFIG[block].wing} · ${exact.temp}°C chilled · TDS ${exact.tds} ppm</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${statusBadge(exact.status)}
+            <button class="btn secondary small" onclick="openCoolerModal('${exact.id}')">Details</button>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...blockCoolers].sort((a, b) => {
+        const distA = Math.abs(a.floor - floor);
+        const distB = Math.abs(b.floor - floor);
+        if (distA !== distB) return distA - distB;
+        return a.status === 'Operational' ? -1 : 1;
+      });
+      const best = sorted[0];
+      const diff = best.floor - floor;
+      const direction = diff > 0 ? `Go UP ${diff} floor` : `Go DOWN ${Math.abs(diff)} floor`;
+
+      document.getElementById('finderResult').innerHTML = `
+        <div>
+          <strong style="font-size:13px;color:var(--navy)">${direction} → Floor ${best.floor} (${best.id})</strong>
+          <div style="font-size:12px;color:var(--ink-soft)">~25 sec via stairs · ${best.temp}°C chilled · TDS ${best.tds} ppm</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${statusBadge(best.status)}
+          <button class="btn secondary small" onclick="openCoolerModal('${best.id}')">Inspect</button>
+        </div>
+      `;
+    }
+
+    function openCoolerModal(id) {
+      const c = state.coolers.find(item => item.id === id);
+      if (!c) return;
+      const isPinned = state.pinnedId === c.id;
+      document.getElementById('detailTitle').textContent = `Block ${c.block} · Floor ${c.floor} (${c.id})`;
+      document.getElementById('detailBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12.5px;color:var(--muted);font-weight:650">${BUILDING_CONFIG[c.block].wing}</span>
+          ${statusBadge(c.status)}
+        </div>
+
+        <div class="telemetry-pills" style="margin-bottom:14px">
+          <div class="t-metric"><small>Water Purity</small><b>${c.tds} ppm</b></div>
+          <div class="t-metric"><small>Chiller Temp</small><b>${c.temp}°C</b></div>
+          <div class="t-metric"><small>Flow Rate</small><b>${c.flow}</b></div>
+        </div>
+
+        <div class="info-list" style="margin-bottom:16px">
+          <div class="info-item">
+            <div class="info-item-icon">🛡️</div>
+            <div style="flex:1">
+              <b>RO + UV Filter Cartridge Health: ${c.filterHealth}%</b>
+              <div class="progress-track" style="margin-top:6px"><div class="progress-fill" style="width:${c.filterHealth}%"></div></div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon">🧴</div>
+            <div>
+              <b>Ergonomic Bottle Fit: ${c.clearance}</b>
+              <small>Dual push-lever taps with anti-splash stainless drain tray</small>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon">✨</div>
+            <div>
+              <b>Last Sanitization Cycle</b>
+              <small>${c.sanitized} · Verified by Zone IV Hygiene Team</small>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" style="flex:1" onclick="openReportFor('${c.block}', ${c.floor})">Report Issue on Unit</button>
+          <button class="btn ghost" style="flex:1" onclick="togglePin('${c.id}'); openCoolerModal('${c.id}')">${isPinned ? '★ Pinned to Home' : '☆ Pin Station'}</button>
+        </div>
+      `;
+      openModal('detailModal');
+    }
+
+    function togglePin(id) {
+      state.pinnedId = state.pinnedId === id ? '' : id;
+      saveState();
+      renderPinnedBanner();
+      renderExplore();
+      toast(state.pinnedId ? `Pinned ${id} to your Dashboard.` : `Unpinned ${id}.`);
+    }
+
+    function renderExplore() {
+      const q = (document.getElementById('coolerSearch')?.value || '').trim().toLowerCase();
+      const b = document.getElementById('blockFilter')?.value || '';
+      const f = document.getElementById('floorFilter')?.value || '';
+      const st = document.getElementById('statusFilter')?.value || '';
+
+      const filtered = state.coolers.filter(c => {
+        const matchQ = !q || c.id.toLowerCase().includes(q) || `block ${c.block}`.includes(q) || `floor ${c.floor}`.includes(q);
+        const matchB = !b || c.block === b;
+        const matchF = !f || c.floor === Number(f);
+        const matchS = !st || c.status === st;
+        return matchQ && matchB && matchF && matchS;
+      });
+
+      const grid = document.getElementById('exploreGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:32px;color:var(--muted)">No water cooler stations match your active filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const cfg = BUILDING_CONFIG[c.block];
+        const isPinned = state.pinnedId === c.id;
+        let strip = '';
+        for (let n = 1; n <= cfg.floors; n++) {
+          const has = cfg.coolerFloors.includes(n);
+          strip += `<span class="floor-chip ${has ? 'has' : ''} ${n === c.floor ? 'active' : ''}">F${n}</span>`;
+        }
+
+        return `
+          <article class="cooler-card">
+            <div class="cooler-top">
+              <div class="cooler-id-row">
+                <div class="cooler-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+                <div>
+                  <strong style="font-size:15px;color:var(--navy);display:block">Block ${c.block} · Floor ${c.floor}</strong>
+                  <span style="font-size:12px;color:var(--muted);font-weight:650">${c.id} · ${cfg.wing}</span>
+                </div>
+              </div>
+              <button class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePin('${c.id}')" title="Pin favorite station" aria-label="Pin ${c.id}">★</button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              ${statusBadge(c.status)}
+              <span style="font-size:11.5px;color:var(--teal);font-weight:700">${c.clearance}</span>
+            </div>
+
+            <div class="telemetry-pills">
+              <div class="t-metric"><small>TDS Purity</small><b>${c.tds} ppm</b></div>
+              <div class="t-metric"><small>Water Temp</small><b>${c.temp}°C</b></div>
+              <div class="t-metric"><small>Filter Life</small><b>${c.filterHealth}%</b></div>
+            </div>
+
+            <div class="floor-strip">${strip}</div>
+
+            <div class="card-actions">
+              <button class="btn secondary small" onclick="openCoolerModal('${c.id}')">Telemetry &amp; Specs</button>
+              <button class="btn ghost small" onclick="openReportFor('${c.block}', ${c.floor})">Report</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Issue Reporting Workflow
+    document.querySelectorAll('#issueTiles .issue-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        document.querySelectorAll('#issueTiles .issue-tile').forEach(t => t.classList.remove('selected'));
+        tile.classList.add('selected');
+        document.getElementById('rIssue').value = tile.dataset.issue;
+      });
+    });
+
+    function updateReportFloors() {
+      const block = document.getElementById('rBlock').value;
+      const select = document.getElementById('rFloor');
+      if (!block) {
+        select.innerHTML = '<option value="">Select Block First</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">Choose Cooler Floor</option>' +
+        BUILDING_CONFIG[block].coolerFloors.map(f => `<option value="${f}">Floor ${f} (WC-${block}-0${f})</option>`).join('');
+    }
+
+    function openReport() {
+      go('report');
+    }
+
+    function openReportFor(block, floor) {
+      closeModal('detailModal');
+      go('report');
+      document.getElementById('rBlock').value = block;
+      updateReportFloors();
+      document.getElementById('rFloor').value = floor;
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const block = document.getElementById('rBlock').value;
+      const floor = Number(document.getElementById('rFloor').value);
+      const issue = document.getElementById('rIssue').value;
+      const priority = document.getElementById('rPriority').value;
+      const reg = document.getElementById('rReg').value.trim();
+      const details = document.getElementById('rDetails').value.trim();
+
+      const ticketId = `WC-2026-${state.nextTicketNum++}`;
+      const fullDesc = details ? `${issue} — ${details}` : issue;
+
+      state.tickets.unshift({
+        id: ticketId,
+        block,
+        floor,
+        issue: fullDesc,
+        priority,
+        time: 'Just now',
+        status: 'Open',
+        reg
+      });
+
+      if (priority === 'Urgent') {
+        const unit = state.coolers.find(c => c.block === block && c.floor === floor);
+        if (unit) unit.status = 'Scheduled Sanitization';
+      }
+
+      saveState();
+      e.target.reset();
+      updateReportFloors();
+      updateDashboardMetrics();
+      drawHomeFloors();
+      toast(`Work Order ${ticketId} dispatched to Zone IV Facilities.`);
+      go('tickets');
+    });
+
+    // Maintenance Queue Table
+    function renderTickets() {
+      const tbody = document.getElementById('ticketRows');
+      tbody.innerHTML = state.tickets.map((t, idx) => {
+        const badgeCls = t.status === 'Resolved' ? 'ok' : t.status === 'In Progress' || t.status === 'Technician Assigned' ? 'info' : 'service';
+        return `
+          <tr>
+            <td><strong style="color:var(--navy)">${t.id}</strong><div style="font-size:11px;color:var(--muted)">ID: ${t.reg}</div></td>
+            <td><strong>Block ${t.block} · F${t.floor}</strong><div style="font-size:11px;color:var(--muted)">WC-${t.block}-0${t.floor}</div></td>
+            <td style="max-width:280px">${t.issue}</td>
+            <td><span style="font-weight:750;color:${t.priority === 'Urgent' ? 'var(--rose)' : t.priority === 'High' ? 'var(--amber)' : 'var(--ink-soft)'}">${t.priority}</span></td>
+            <td style="color:var(--muted);font-size:12px">${t.time}</td>
+            <td><span class="status ${badgeCls}">${t.status}</span></td>
+            <td>
+              <select onchange="updateTicketStatus(${idx}, this.value)" style="border:1px solid var(--line-strong);border-radius:9px;padding:6px 9px;font-size:12px;font-weight:650;background:#fff">
+                <option ${t.status === 'Open' ? 'selected' : ''}>Open</option>
+                <option ${t.status === 'Technician Assigned' ? 'selected' : ''}>Technician Assigned</option>
+                <option ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTicketStatus(index, newStatus) {
+      const ticket = state.tickets[index];
+      ticket.status = newStatus;
+      if (newStatus === 'Resolved') {
+        const unit = state.coolers.find(c => c.block === ticket.block && c.floor === Number(ticket.floor));
+        if (unit) unit.status = 'Operational';
+      }
+      saveState();
+      renderTickets();
+      updateDashboardMetrics();
+      drawHomeFloors();
+      toast(`Ticket ${ticket.id} updated to "${newStatus}".`);
+    }
+
+    // Service Operations Fleet Controls
+    function renderServiceControls() {
+      const container = document.getElementById('serviceStationControls');
+      container.innerHTML = state.coolers.map((c, idx) => `
+        <div class="info-item" style="justify-content:space-between;flex-wrap:wrap">
+          <div>
+            <b>${c.id} · Block ${c.block} Floor ${c.floor}</b>
+            <small>TDS ${c.tds} ppm · ${c.temp}°C · Filter ${c.filterHealth}%</small>
+          </div>
+          <select onchange="changeCoolerStatus(${idx}, this.value)" style="border:1px solid var(--line-strong);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;background:#fff">
+            <option ${c.status === 'Operational' ? 'selected' : ''}>Operational</option>
+            <option ${c.status === 'High Demand' ? 'selected' : ''}>High Demand</option>
+            <option ${c.status === 'Scheduled Sanitization' ? 'selected' : ''}>Scheduled Sanitization</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function changeCoolerStatus(idx, newStatus) {
+      state.coolers[idx].status = newStatus;
+      saveState();
+      updateDashboardMetrics();
+      drawHomeFloors();
+      toast(`${state.coolers[idx].id} status set to ${newStatus}.`);
+    }
+
+    // Feedback Workflow
+    function updateFeedbackFloors() {
+      const block = document.getElementById('fBlock').value;
+      const select = document.getElementById('fFloor');
+      if (!block) {
+        select.innerHTML = '<option value="">Select Block First</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">Select Floor</option>' +
+        BUILDING_CONFIG[block].coolerFloors.map(f => `<option value="${f}">Floor ${f}</option>`).join('');
+    }
+
+    document.querySelectorAll('#starRow .star-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.val);
+        document.getElementById('fRating').value = val;
+        document.querySelectorAll('#starRow .star-btn').forEach(b => {
+          b.classList.toggle('on', Number(b.dataset.val) <= val);
+        });
+      });
+    });
+
+    document.querySelectorAll('#feedbackTags .tag-chip').forEach(chip => {
+      chip.addEventListener('click', () => chip.classList.toggle('on'));
+    });
+
+    document.getElementById('feedbackForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rating = Number(document.getElementById('fRating').value);
+      if (!rating) {
+        toast('Please select a star rating before submitting.');
+        return;
+      }
+      const block = document.getElementById('fBlock').value;
+      const floor = Number(document.getElementById('fFloor').value);
+      const comment = document.getElementById('fComment').value.trim() || 'Clean, smooth refill experience.';
+      const tags = Array.from(document.querySelectorAll('#feedbackTags .tag-chip.on')).map(el => el.dataset.tag);
+
+      state.feedback.unshift({ block, floor, rating, tags, comment, time: 'Just now' });
+      saveState();
+
+      e.target.reset();
+      document.getElementById('fRating').value = '0';
+      document.querySelectorAll('#starRow .star-btn').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll('#feedbackTags .tag-chip').forEach(c => c.classList.remove('on'));
+      renderFeedbackFeed();
+      toast('Thank you! Your refill rating has been recorded.');
+    });
+
+    function renderFeedbackFeed() {
+      const avg = (state.feedback.reduce((s, f) => s + f.rating, 0) / state.feedback.length).toFixed(1);
+      document.getElementById('feedbackSummaryText').textContent = `Average satisfaction: ${avg} / 5.0 across ${state.feedback.length} student reviews`;
+
+      document.getElementById('feedbackFeed').innerHTML = state.feedback.slice(0, 6).map(item => `
+        <div class="info-item" style="align-items:flex-start;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+            <b>Block ${item.block} · Floor ${item.floor}</b>
+            <span style="color:#d97706;font-weight:800;font-size:12.5px">${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)} · ${item.time}</span>
+          </div>
+          <small style="color:var(--ink-soft)">${item.comment}</small>
+          ${item.tags && item.tags.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px">${item.tags.map(t => `<span class="floor-chip has">${t}</span>`).join('')}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') closeModal('detailModal');
+    });
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // Initialize Application
+    updateFinderFloors();
+    runFloorFinder();
+    drawHomeFloors();
+    renderExplore();
+    renderTickets();
+    renderServiceControls();
+    renderFeedbackFeed();
+    updateDashboardMetrics();
+  </script>
+</body>
+</html>
